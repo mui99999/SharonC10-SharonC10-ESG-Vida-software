@@ -32,13 +32,15 @@ class ProfileScreen extends StatelessWidget {
                   children: [
                     Image.asset(
                       "assets/images/appbarlogowhite.png",
-                      height: 50,
+                      height: 60,
                     ),
-                    50.width,
-                    Obx(
-                      () => Text(
-                        controller.currentPage.value.label.tr,
-                        style: CommonStyle.white22Medium,
+                    Expanded(
+                      child: Obx(
+                            () => Text(
+                          controller.currentPage.value.label.tr,
+                          style: CommonStyle.white22Medium,
+                          textAlign: TextAlign.center, // Center text if it wraps
+                        ),
                       ),
                     ),
                     IconButton(
@@ -47,8 +49,7 @@ class ProfileScreen extends StatelessWidget {
                       },
                       icon: const Icon(
                         Icons.settings_outlined,
-                        // color: Color(0xFF32BEA6),
-                        color: Colors.white,
+                        color: Color(0xFF32BEA6),
                         size: 40,
                       ),
                     ),
@@ -58,7 +59,7 @@ class ProfileScreen extends StatelessWidget {
             ],
           ),
           body: Obx(
-            () => controller.currentPage.value.builder(),
+                () => controller.currentPage.value.builder(),
           ),
         );
       },

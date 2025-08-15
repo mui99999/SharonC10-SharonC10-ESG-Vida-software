@@ -1,21 +1,62 @@
-buildscript { //Update on 10/8/25 - Sharon 
-    ext.kotlin_version = '2.1.0'
-    repositories {
-        google()
-        mavenCentral()
-    }
-    dependencies {
-        classpath 'com.android.tools.build:gradle:8.6.0'
-        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
-    }
-}
-
 allprojects {
     repositories {
         google()
         mavenCentral()
     }
+
+    // Attempt to set a consistent Java 11 target for all modules
+    afterEvaluate { projectToConfigure ->
+        // For Android modules (app or library)
+        if (projectToConfigure.plugins.hasPlugin('com.android.application') ||
+                projectToConfigure.plugins.hasPlugin('com.android.library')) {
+            projectToConfigure.android {
+                compileOptions {
+                    sourceCompatibility JavaVersion.VERSION_11
+                    targetCompatibility JavaVersion.VERSION_11
+                }
+                // Also configure Kotlin options for Android modules
+                projectToConfigure.tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+                    kotlinOptions {
+                        jvmTarget = "11"
+                    }
+                }
+            }
+            // Optional: You can print to see if this block is executed
+            // println ">>> Configuring Java compileOptions and Kotlin jvmTarget to 11 for Android module: ${projectToConfigure.name}"
+        }
+        // For pure Java/Kotlin library modules (less common for Flutter plugin dependencies but good practice)
+        else if (projectToConfigure.plugins.hasPlugin('java-library') ||
+                projectToConfigure.plugins.hasPlugin('org.jetbrains.kotlin.jvm')) {
+            projectToConfigure.java {
+                sourceCompatibility = JavaVersion.VERSION_11
+                targetCompatibility = JavaVersion.VERSION_11
+                // More robust toolchain configuration for Java libraries (if needed and supported)
+                // toolchain {
+                //    languageVersion = JavaLanguageVersion.of(11)
+                // }
+            }
+            projectToConfigure.tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+                kotlinOptions {
+                    jvmTarget = "11"
+                }
+            }
+            // Optional: You can print to see if this block is executed
+            // println ">>> Configuring Java extension source/target and Kotlin jvmTarget to 11 for Java/Kotlin module: ${projectToConfigure.name}"
+        }
+        // Fallback for any other Kotlin module not caught above (e.g. if it's just 'kotlin("android")' without 'com.android.library')
+        // or to ensure the Kotlin jvmTarget is set even if the above Java settings somehow don't apply
+        // This is a bit of a belt-and-suspenders approach for Kotlin.
+        else {
+            projectToConfigure.tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+                kotlinOptions {
+                    jvmTarget = "11"
+                }
+                // println ">>> (Fallback) Configuring Kotlin jvmTarget to 11 for module: ${projectToConfigure.name}"
+            }
+        }
+    }
 }
+
 
 rootProject.buildDir = '../build'
 
@@ -27,46 +68,19 @@ subprojects {
     project.evaluationDependsOn(':app')
 }
 
+// KEEP ONLY ONE OF THESE CLEAN TASKS
 tasks.register("clean", Delete) {
     delete rootProject.buildDir
 }
 
-//Update on 3/8/25
-// allprojects {
-//     repositories {
-//         google()
-//         mavenCentral()
-//     }
-// }
-
-// rootProject.buildDir = '../build'
-
-// subprojects {
-//     project.buildDir = "${rootProject.buildDir}/${project.name}"
-// }
-
-// subprojects {
-//     project.evaluationDependsOn(':app')
-// }
-
-// tasks.register("clean", Delete) {
-//     delete rootProject.buildDir
-// }
-// buildscript {
-//     ext.kotlin_version = '1.9.23'
-//     repositories {
-//         google()
-//         mavenCentral()
-//     }
-// }
-//Original file
-//     dependencies {
-//         classpath 'com.android.tools.build:gradle:7.3.1'
-//         classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
-//     }
-// }
-
-
+buildscript {
+    ext.kotlin_version = '1.9.23'
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+// The commented out sections below are fine as they are.
 // allprojects {
 //     repositories {
 //         google()

@@ -30,24 +30,50 @@ class GlobalInMemoryData {
   bool isLoginUser(int? userId) => this.userId != null && this.userId == userId;
 
   Future<void> init() async {
-    final token = await SP.get<String>(SPConstant.TOKEN);
-    if (token != null && !isTokenExpired(token)) {
-      this.token = token;
+    // Retrieve the token from storage
+    final String? retrievedTokenFromStorage = await SP.get<String>(SPConstant.TOKEN); // Renamed for clarity
+
+    // ----- VVVV DEBUGGING PRINT STATEMENT ADDED HERE VVVV -----
+    print('----------------------------------------------------');
+    print('DEBUG: Token retrieved in GlobalInMemoryData.init:');
+    print("'$retrievedTokenFromStorage'"); // Print the raw token from storage
+    print('----------------------------------------------------');
+    // ----- ^^^^ DEBUGGING PRINT STATEMENT ADDED HERE ^^^^ -----
+
+    // Use the retrieved token for the check
+    if (retrievedTokenFromStorage != null &&
+        retrievedTokenFromStorage.isNotEmpty && // Good practice to check for empty string too
+        !isTokenExpired(retrievedTokenFromStorage)) { // Pass the retrieved token here
+      this.token = retrievedTokenFromStorage; // Assign to class member if valid and not expired
       loginUser = await SP.get(SPConstant.LOGIN_USER,
           converter: LoginUserModel.fromJson);
+      print("DEBUG: Token is valid and not expired. User data loaded."); // Added for more info
+    } else {
+      // Added for more info on why the token wasn't set
+      if (retrievedTokenFromStorage == null || retrievedTokenFromStorage.isEmpty) {
+        print("DEBUG: No token found in storage or token is empty in GlobalInMemoryData.init.");
+      } else {
+        // This means isTokenExpired(retrievedTokenFromStorage) returned true
+        print("DEBUG: Token found but isTokenExpired returned true (token might be expired or malformed).");
+      }
+      this.token = null; // Ensure class member token is null if not valid
+      this.loginUser = null; // Ensure loginUser is null if token is not valid
     }
-    var locale = await SP.get<String>(SPConstant.LOCALE);
-    if (locale == null) {
+
+    var localeFromStorage = await SP.get<String>(SPConstant.LOCALE); // Renamed for clarity
+    if (localeFromStorage == null) {
       final systemDefault = LocaleUtils.toDash(Get.deviceLocale);
-      locale = CommonConstant.LOCALES.containsKey(systemDefault)
+      localeFromStorage = CommonConstant.LOCALES.containsKey(systemDefault)
           ? systemDefault
           : CommonConstant.DEFAULT_LOCALE;
     }
-    locale = locale!;
-    this.locale = locale;
-    
+    // localeFromStorage = localeFromStorage!; // This line can cause an error if localeFromStorage is still null
+    this.locale = localeFromStorage; // Assign directly, it's nullable
+
     _deviceToken = await SP.get<String>(SPConstant.DEVICE_TOKEN);
+    print("DEBUG: GlobalInMemoryData.init complete. Current class token: '${this.token}'"); // Final check
   }
+
 
   Future<void> setGEO(double longitude, double latitude, String address) async {
     LazyCacheManager.instance.saveCache(
@@ -111,9 +137,10 @@ class GlobalInMemoryData {
     this.locale = locale;
   }
 
-  Future<void> setToken(String token) async {
-    await SP.set<String>(SPConstant.TOKEN, token);
-    this.token = token;
+  Future<void> setToken(String tokenToSet) async { // Renamed parameter for clarity
+    print("DEBUG: setToken called with: '$tokenToSet'"); // Print token being saved
+    await SP.set<String>(SPConstant.TOKEN, tokenToSet);
+    this.token = tokenToSet; // Update class member
   }
 
   Future<void> setLoginUser(LoginUserModel loginUser) async {
@@ -123,7 +150,10 @@ class GlobalInMemoryData {
   }
 
   Future<void> clearLoginData() async {
+    print("DEBUG: clearLoginData called.");
     await SP.remove(SPConstant.LOGIN_USER);
     await SP.remove(SPConstant.TOKEN);
+    this.loginUser = null; // Clear class member
+    this.token = null;     // Clear class member
   }
 }

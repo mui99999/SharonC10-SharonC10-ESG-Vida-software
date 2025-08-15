@@ -45,7 +45,7 @@ android {
     }
 
     kotlinOptions {
-        jvmTarget = '17'
+        jvmTarget = '11'
     }
 
     sourceSets {
@@ -64,7 +64,7 @@ android {
         multiDexEnabled true
     }
     signingConfigs {
-        // google paly的上传密钥
+        // google play的上传密钥
         release {
             storeFile file("sign.jks")
             storePassword "esgvida"
@@ -80,13 +80,11 @@ android {
 
 }
 
+
 flutter {
     source '../..'
 }
 
 dependencies {
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.0.4'
-    implementation 'org.slf4j:slf4j-api:2.0.12'
-    implementation 'org.slf4j:slf4j-simple:2.0.12' // or another binding
-
 }
